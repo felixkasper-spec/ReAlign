@@ -2,7 +2,7 @@ import Link from "next/link";
 import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { getSubscription } from "@/lib/subscription";
-import { createCheckoutSession } from "@/app/min-sida/actions";
+import { createCheckoutSession, startFreeTrial } from "@/app/min-sida/actions";
 import { pageMetadata } from "@/lib/page-metadata";
 import styles from "./page.module.css";
 
@@ -66,6 +66,44 @@ export default async function BliKundPage() {
               >
                 Uppgradera till Premium Coaching →
               </Link>
+            </>
+          ) : user && !subscription?.trialEverUsed ? (
+            <>
+              <p>Prova gratis i 30 dagar — inget kort krävs.</p>
+              <form action={startFreeTrial}>
+                <SubmitButton
+                  className="btn btn-primary btn-lg"
+                  pendingText="Startar..."
+                >
+                  Starta gratismånad →
+                </SubmitButton>
+              </form>
+              <p className={styles.loginNote}>
+                Vill du hellre betala direkt?{" "}
+                <form
+                  action={createCheckoutSession.bind(
+                    null,
+                    "premium_coaching",
+                    "month",
+                  )}
+                  style={{ display: "inline" }}
+                >
+                  <SubmitButton
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      font: "inherit",
+                      color: "var(--text)",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                    }}
+                    pendingText="Öppnar Stripe..."
+                  >
+                    Fortsätt till betalning
+                  </SubmitButton>
+                </form>
+              </p>
             </>
           ) : user ? (
             <>

@@ -3,13 +3,18 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
 import { getBaseUrl } from "@/lib/base-url";
+import { sendEmail } from "@/lib/brevo";
+import { buildTrialWelcomeEmail } from "@/lib/trial-emails";
 import {
   COACHING_ATTACHMENT_BUCKET,
   MAX_ATTACHMENT_BYTES,
   attachmentTypeFromMime,
 } from "@/lib/coaching-attachments";
+
+const FREE_TRIAL_DAYS = 30;
 
 export async function createCheckoutSession(
   plan: "premium" | "premium_coaching" = "premium",
@@ -88,6 +93,84 @@ export async function createCheckoutSession(
   }
 
   redirect(session.url);
+}
+
+// Startar den kortlösa gratismånaden för Premium Coaching (se migration
+// 0085) — ingen Stripe-anrop alls, bara ett trial_ends_at-datum på profilen.
+// En riktig subscriptions-rad skapas först när/om personen själv lägger
+// till ett kort (via createCheckoutSession ovan, som redan hanterar det
+// fallet korrekt eftersom trial-användare saknar en subscriptions-rad).
+export async function startFreeTrial() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login?next=/bli-kund");
+  }
+
+  const admin = createAdminClient();
+
+  const { data: existingSub } = await admin
+    .from("subscriptions")
+    .select("status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (existingSub?.status === "active" || existingSub?.status === "trialing") {
+    redirect("/min-sida/coaching");
+  }
+
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("email, display_name, trial_ends_at")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  // En gratismånad per person — har redan startat en tidigare (oavsett om
+  // den hunnit ta slut) skickas tillbaka till betalning istället för att
+  // få en ny.
+  if (profile?.trial_ends_at) {
+    redirect("/bli-kund?trial=already_used");
+  }
+
+  const now = new Date();
+  const endsAt = new Date(now.getTime() + FREE_TRIAL_DAYS * 24 * 60 * 60 * 1000);
+
+  const { error } = await admin
+    .from("profiles")
+    .update({
+      trial_plan: "premium_coaching",
+      trial_started_at: now.toISOString(),
+      trial_ends_at: endsAt.toISOString(),
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    console.error("startFreeTrial — kunde inte spara:", error);
+    redirect("/bli-kund?trial=error");
+  }
+
+  if (profile?.email) {
+    const baseUrl = await getBaseUrl();
+    const name = profile.display_name?.trim() || "";
+    const { subject, html, text } = buildTrialWelcomeEmail({ name, baseUrl });
+    try {
+      await sendEmail({
+        to: [{ email: profile.email, ...(name ? { name } : {}) }],
+        subject,
+        replyTo: { email: "kontakt@realignmetoden.se", name: "ReAlign Metoden" },
+        html,
+        text,
+      });
+    } catch (e) {
+      // Själva trialen är redan startad och sparad ovan — ett misslyckat
+      // välkomstmejl ska aldrig blockera åtkomsten personen redan fått.
+      console.error("startFreeTrial — kunde inte skicka välkomstmejl:", e);
+    }
+  }
+
+  redirect("/min-sida/coaching?trial=started");
 }
 
 export async function confirmPlanChange(

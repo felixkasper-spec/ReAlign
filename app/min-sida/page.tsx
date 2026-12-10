@@ -648,7 +648,40 @@ export default async function MinSidaPage({
                   : { border: "1px solid var(--warm)", background: "var(--warm-soft)" }
               }
             >
-              {subscription.active && subscription.plan === "premium_coaching" ? (
+              {subscription.isFreeTrial ? (
+                <>
+                  <span className="eyebrow" style={{ color: "var(--warm)" }}>
+                    Premium Coaching
+                  </span>
+                  <h3 className={styles.premiumTitle}>Du testar gratis</h3>
+                  <p className={styles.premiumText}>
+                    {subscription.currentPeriodEnd
+                      ? `${Math.max(
+                          0,
+                          Math.ceil(
+                            (new Date(subscription.currentPeriodEnd).getTime() - Date.now()) /
+                              (24 * 60 * 60 * 1000),
+                          ),
+                        )} dagar kvar av din kostnadsfria månad`
+                      : "Din kostnadsfria månad är igång"}
+                    . Inget kort krävs än — lägg till ett när du vill fortsätta.
+                  </p>
+                  <Link href="/min-sida/coaching" className="btn btn-ghost" style={{ width: "100%", textAlign: "center", display: "block", border: "1px solid var(--line)", marginBottom: 8 }}>
+                    Till chatten →
+                  </Link>
+                  <form
+                    action={createCheckoutSession.bind(null, "premium_coaching", "month")}
+                  >
+                    <SubmitButton
+                      className="btn btn-primary"
+                      style={{ width: "100%" }}
+                      pendingText="Öppnar Stripe..."
+                    >
+                      Lägg till kort →
+                    </SubmitButton>
+                  </form>
+                </>
+              ) : subscription.active && subscription.plan === "premium_coaching" ? (
                 <>
                   <span className="eyebrow" style={{ color: "var(--warm)" }}>
                     Premium Coaching

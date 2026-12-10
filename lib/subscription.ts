@@ -6,12 +6,27 @@ export type SubscriptionInfo = {
   status: string | null;
   plan: string | null;
   currentPeriodEnd: string | null;
+  // Sant om "active" bara kommer från den kortlösa gratismånaden
+  // (profiles.trial_ends_at), inte en riktig Stripe-prenumeration — styr
+  // t.ex. om "Hantera prenumeration" (Stripe-portalen, kräver en
+  // stripe_customer_id som trial-användare inte har) eller "Lägg till
+  // kort" ska visas i UI:t.
+  isFreeTrial: boolean;
+  // Sant om personen någon gång startat en gratismånad, oavsett om den
+  // fortfarande är aktiv — används för att bara erbjuda EN gratismånad
+  // per person (se startFreeTrial i app/min-sida/actions.ts).
+  trialEverUsed: boolean;
 };
 
 /**
  * Hämtar den inloggade användarens prenumerationsstatus. Används för att
  * styra åtkomst till premiuminnehåll (Nivå 2+/Gym) när det innehållet
  * porteras in i databasen.
+ *
+ * Täcker nu även den kortlösa gratismånaden för Premium Coaching (se
+ * migration 0085) — en riktig Stripe-prenumeration (subscriptions-raden)
+ * har alltid företräde om båda råkar finnas, men i praktiken skapas aldrig
+ * en subscriptions-rad förrän personen själv lägger till ett kort.
  */
 export async function getSubscription(): Promise<SubscriptionInfo> {
   const supabase = await createClient();
@@ -20,21 +35,60 @@ export async function getSubscription(): Promise<SubscriptionInfo> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { active: false, status: null, plan: null, currentPeriodEnd: null };
+    return {
+      active: false,
+      status: null,
+      plan: null,
+      currentPeriodEnd: null,
+      isFreeTrial: false,
+      trialEverUsed: false,
+    };
   }
 
-  const { data } = await supabase
-    .from("subscriptions")
-    .select("status, plan, current_period_end")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [{ data }, { data: profile }] = await Promise.all([
+    supabase
+      .from("subscriptions")
+      .select("status, plan, current_period_end")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase.from("profiles").select("trial_plan, trial_ends_at").eq("id", user.id).maybeSingle(),
+  ]);
 
-  const active = data?.status === "active" || data?.status === "trialing";
+  const trialEverUsed = Boolean(profile?.trial_ends_at);
+  const paidActive = data?.status === "active" || data?.status === "trialing";
+
+  if (paidActive) {
+    return {
+      active: true,
+      status: data!.status,
+      plan: data!.plan,
+      currentPeriodEnd: data!.current_period_end,
+      isFreeTrial: false,
+      trialEverUsed,
+    };
+  }
+
+  const trialActive = Boolean(
+    profile?.trial_ends_at && new Date(profile.trial_ends_at).getTime() > Date.now(),
+  );
+
+  if (trialActive) {
+    return {
+      active: true,
+      status: "trialing",
+      plan: profile!.trial_plan,
+      currentPeriodEnd: profile!.trial_ends_at,
+      isFreeTrial: true,
+      trialEverUsed: true,
+    };
+  }
 
   return {
-    active,
+    active: false,
     status: data?.status ?? null,
     plan: data?.plan ?? null,
     currentPeriodEnd: data?.current_period_end ?? null,
+    isFreeTrial: false,
+    trialEverUsed,
   };
 }
