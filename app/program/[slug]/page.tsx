@@ -203,6 +203,12 @@ export default async function ProgramPage({
             <p style={{ color: "var(--sage)", fontSize: "0.78rem", marginTop: 10 }}>
               ✓ Går att betala med friskvårdsbidrag
             </p>
+            <p style={{ fontSize: "0.82rem", marginTop: 14 }}>
+              Vill du testa helt utan kort först?{" "}
+              <Link href="/bli-kund" style={{ textDecoration: "underline" }}>
+                Prova Premium Coaching gratis i 30 dagar →
+              </Link>
+            </p>
             </div>
           </>
         ) : !user ? (

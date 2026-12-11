@@ -72,7 +72,12 @@ export default async function ProgramPrintPage({
 
   const subscription = await getSubscription();
   if (!subscription.active) {
-    redirect(`/program/${program.slug}`);
+    // Samma förklarande banner som bygg-program-sidan (se lib/subscription.ts
+    // isFutureDate/daysUntil) istället för att tyst skicka tillbaka till
+    // programsidan utan att säga varför — PDF-knappen syns bara för aktiva
+    // prenumeranter, så hit kommer man nästan bara via en gammal bokmärkt
+    // länk eller om trialen hann ta slut mellan sidladdning och klick.
+    redirect("/premium?locked=1");
   }
 
   const { data: rows } = await supabase

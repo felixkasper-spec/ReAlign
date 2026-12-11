@@ -51,11 +51,15 @@ export default function LockedContentNudge() {
   return (
     <div className={styles.nudge}>
       <span className={styles.text}>
-        Du har kollat på flera låsta program/övningar — Premium låser upp allt.
+        Du har kollat på flera låsta program/övningar — Premium låser upp allt,
+        eller testa Premium Coaching gratis i 30 dagar utan kort.
       </span>
       <div className={styles.actions}>
         <Link href="/premium" className={styles.link}>
           Se vad som ingår →
+        </Link>
+        <Link href="/bli-kund" className={styles.link}>
+          Gratismånad →
         </Link>
         <button
           type="button"

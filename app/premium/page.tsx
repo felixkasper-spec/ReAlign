@@ -51,6 +51,10 @@ const faqGroups: FaqGroup[] = [
         a: "Ja, när som helst från Min sida — ingen ny registrering, du byter bara nivå och betalar mellanskillnaden.",
       },
       {
+        q: "Finns det ett sätt att testa helt utan att lägga in kort?",
+        a: "Ja — Premium Coaching har en egen gratismånad som inte kräver något kort alls. Du får full tillgång i 30 dagar, och väljer sen om du vill fortsätta (då till 149 kr/mån för Premium, eller 249 kr/mån för fortsatt aktiv coachning).",
+      },
+      {
         q: "Går det att betala med friskvårdsbidrag?",
         a: "Ja, Premium går att betala med friskvårdsbidrag.",
       },

@@ -203,6 +203,12 @@ export default async function ExercisePage({
                 <Link className="btn btn-primary" href="/premium">
                   Läs mer om Premium →
                 </Link>
+                <p style={{ fontSize: "0.82rem", marginTop: 14 }}>
+                  Vill du testa helt utan kort först?{" "}
+                  <Link href="/bli-kund" style={{ textDecoration: "underline" }}>
+                    Prova Premium Coaching gratis i 30 dagar →
+                  </Link>
+                </p>
               </div>
             ) : !user ? (
               <AccountGate contentLabel="den här övningen" nextHref={`/ovningsbank/${slug}`} />

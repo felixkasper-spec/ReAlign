@@ -45,6 +45,10 @@ export default async function SignupPage({
         <span className="eyebrow">Kom igång</span>
         <h1>Skapa gratis konto</h1>
         <p>Spara favoriter och schemalägg din träning — helt gratis.</p>
+        <p style={{ fontSize: "0.85rem" }}>
+          Vill du testa Premium Coaching? Du kan starta en gratismånad utan
+          kort direkt efter du skapat kontot.
+        </p>
 
         {error && <div className={styles.error}>{error}</div>}
 
