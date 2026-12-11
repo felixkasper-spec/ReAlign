@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireCoach } from "@/lib/coach";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isFutureDate, daysUntil } from "@/lib/subscription";
 import { markContactMessageRead, completeFollowup } from "./actions";
 import styles from "./page.module.css";
 
@@ -11,6 +12,8 @@ type ThreadRow = {
   lastAt: string | null;
   unread: number;
   plan: string | null;
+  isFreeTrial: boolean;
+  trialDaysLeft: number | null;
   customerPhone: string | null;
   customerName: string | null;
 };
@@ -144,13 +147,21 @@ export default async function CoachingInboxPage({
   const [{ data: profiles }, { data: subs }, { data: linkedCustomers }] =
     userIds.length > 0
       ? await Promise.all([
-          admin.from("profiles").select("id, email, display_name").in("id", userIds),
+          admin
+            .from("profiles")
+            .select("id, email, display_name, trial_plan, trial_ends_at")
+            .in("id", userIds),
           admin.from("subscriptions").select("user_id, plan, status").in("user_id", userIds),
           admin.from("customers").select("phone, name, linked_user_id").in("linked_user_id", userIds),
         ])
       : [{ data: [] }, { data: [] }, { data: [] }];
 
   const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const paidUserIds = new Set(
+    (subs ?? [])
+      .filter((s) => s.status === "active" || s.status === "trialing")
+      .map((s) => s.user_id),
+  );
   const planByUserId = new Map(
     (subs ?? [])
       .filter((s) => s.status === "active" || s.status === "trialing")
@@ -167,13 +178,20 @@ export default async function CoachingInboxPage({
     const unread = msgs.filter((m) => m.sender === "user" && !m.read_at).length;
     const linkedCustomer = customerByUserId.get(userId);
 
+    // Trialen (se migration 0085) räknas bara om personen inte redan har en
+    // riktig (betald) prenumeration — samma företrädesordning som
+    // getSubscription() i lib/subscription.ts.
+    const isFreeTrial = !paidUserIds.has(userId) && isFutureDate(profile?.trial_ends_at ?? null);
+
     return {
       userId,
       name: profile?.display_name || profile?.email || userId,
       lastBody: last?.body ?? null,
       lastAt: (last?.created_at as string | undefined) ?? null,
       unread,
-      plan: planByUserId.get(userId) ?? null,
+      plan: isFreeTrial ? (profile?.trial_plan ?? null) : planByUserId.get(userId) ?? null,
+      isFreeTrial,
+      trialDaysLeft: isFreeTrial ? daysUntil(profile?.trial_ends_at ?? null) : null,
       customerPhone: linkedCustomer?.phone ?? null,
       customerName: linkedCustomer?.name ?? null,
     };
@@ -459,6 +477,14 @@ export default async function CoachingInboxPage({
                   {t.plan === "premium_coaching" && (
                     <span className={styles.leadOwnerBadge} style={{ marginLeft: 8 }}>
                       Premium Coaching
+                    </span>
+                  )}
+                  {t.isFreeTrial && (
+                    <span
+                      className={styles.leadOwnerBadge}
+                      style={{ marginLeft: 8, background: "var(--warm-soft)", color: "var(--warm)" }}
+                    >
+                      Gratismånad — {t.trialDaysLeft} dagar kvar
                     </span>
                   )}
                   {t.customerPhone && (

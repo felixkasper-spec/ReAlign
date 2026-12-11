@@ -41,11 +41,14 @@ export async function createCheckoutSession(
     redirect("/min-sida?checkout=not_configured");
   }
 
-  const { data: existing } = await supabase
-    .from("subscriptions")
-    .select("stripe_customer_id, stripe_subscription_id, status")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [{ data: existing }, { data: profile }] = await Promise.all([
+    supabase
+      .from("subscriptions")
+      .select("stripe_customer_id, stripe_subscription_id, status")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase.from("profiles").select("trial_ends_at").eq("id", user.id).maybeSingle(),
+  ]);
 
   const hasActiveSubscription =
     existing?.stripe_subscription_id &&
@@ -60,6 +63,12 @@ export async function createCheckoutSession(
     redirect(`/min-sida/byt-plan?to=${target}`);
   }
 
+  // Redan haft den kortlösa gratismånaden (migration 0085, oavsett om den
+  // fortfarande är aktiv eller hunnit ta slut) — ska INTE få Stripes egna
+  // 30 dagars provperiod också här, annars blir det 60 dagar gratis totalt
+  // istället för att börja betala direkt när kortet läggs till.
+  const alreadyHadFreeTrial = Boolean(profile?.trial_ends_at);
+
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price: priceId, quantity: 1 }],
@@ -70,7 +79,7 @@ export async function createCheckoutSession(
     // Årsvis har redan 25% rabatt inbakat i priset och får ingen separat
     // provperiod.
     subscription_data:
-      plan === "premium" && interval === "month"
+      plan === "premium" && interval === "month" && !alreadyHadFreeTrial
         ? { trial_period_days: 30 }
         : undefined,
     // Kort krävs redan vid starten av provperioden (Stripes standard för

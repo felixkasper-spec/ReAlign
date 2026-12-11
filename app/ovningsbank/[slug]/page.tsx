@@ -8,7 +8,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import ShareButton from "@/components/ShareButton";
 import VimeoEmbed from "@/components/VimeoEmbed";
 import VimeoPoster from "@/components/VimeoPoster";
-import GuestAccountPrompt from "@/components/GuestAccountPrompt";
+import AccountGate from "@/components/AccountGate";
 import LockedContentNudge from "@/components/LockedContentNudge";
 import { createClient } from "@/lib/supabase/server";
 import { getProgramExerciseSequence } from "@/lib/program-exercise-sequence";
@@ -204,6 +204,8 @@ export default async function ExercisePage({
                   Läs mer om Premium →
                 </Link>
               </div>
+            ) : !user ? (
+              <AccountGate contentLabel="den här övningen" nextHref={`/ovningsbank/${slug}`} />
             ) : (
               exercise.video_url && (
                 <Suspense
@@ -246,14 +248,14 @@ export default async function ExercisePage({
               </div>
             )}
 
-            {!locked && exercise.instructions && (
+            {!locked && user && exercise.instructions && (
               <div className={styles.exSection}>
                 <h2>Utförande</h2>
                 {renderInstructions(exercise.instructions)}
               </div>
             )}
 
-            {!locked && exercise.tips && (
+            {!locked && user && exercise.tips && (
               <div className={styles.exSection}>
                 <div className={styles.tipsBox}>
                   <span className="eyebrow" style={{ marginBottom: 10, display: "block" }}>
@@ -265,10 +267,6 @@ export default async function ExercisePage({
                   </div>
                 </div>
               </div>
-            )}
-
-            {!user && (
-              <GuestAccountPrompt />
             )}
 
             <div className={styles.ctaRow}>

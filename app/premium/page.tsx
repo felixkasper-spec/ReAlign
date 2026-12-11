@@ -58,7 +58,12 @@ const faqGroups: FaqGroup[] = [
   },
 ];
 
-export default async function PremiumPage() {
+export default async function PremiumPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ locked?: string }>;
+}) {
+  const { locked } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -70,6 +75,21 @@ export default async function PremiumPage() {
     <>
       <Header />
       <div className={`wrap ${styles.wrap}`}>
+        {locked === "1" && (
+          <div
+            style={{
+              background: "var(--warm-soft)",
+              border: "1px solid var(--warm)",
+              borderRadius: 14,
+              padding: "14px 18px",
+              marginBottom: 24,
+              fontSize: "0.92rem",
+            }}
+          >
+            Din kostnadsfria månad har tagit slut, så den sidan är pausad tills
+            du lägger till ett kort. Ingenting har debiterats.
+          </div>
+        )}
         <header className={styles.pageHead}>
           <span className="eyebrow">Premium</span>
           <h1>Alla nivåer. Alla program. Hela vägen.</h1>

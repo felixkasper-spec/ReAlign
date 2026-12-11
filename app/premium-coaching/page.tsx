@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import SubmitButton from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
 import { getSubscription } from "@/lib/subscription";
-import { createCheckoutSession } from "@/app/min-sida/actions";
+import { createCheckoutSession, startFreeTrial } from "@/app/min-sida/actions";
 import { pageMetadata } from "@/lib/page-metadata";
 import styles from "./page.module.css";
 
@@ -40,6 +40,19 @@ export default async function PremiumCoachingPage() {
             justerar åt dig löpande, utefter dina förutsättningar och hur
             kroppen svarar. Inte bara svar på frågor när de dyker upp, utan
             en coach som faktiskt driver din träning framåt.
+          </p>
+          <p
+            style={{
+              display: "inline-block",
+              background: "var(--warm-soft)",
+              border: "1px solid var(--warm)",
+              borderRadius: 100,
+              padding: "6px 16px",
+              fontSize: "0.85rem",
+              marginTop: 4,
+            }}
+          >
+            🎉 Prova gratis i 30 dagar — inget kort krävs
           </p>
         </header>
 
@@ -180,6 +193,37 @@ export default async function PremiumCoachingPage() {
                 Uppgradera till Premium Coaching →
               </Link>
             </>
+          ) : user && !subscription?.trialEverUsed ? (
+            <>
+              <p>Prova gratis i 30 dagar — inget kort krävs.</p>
+              <form action={startFreeTrial}>
+                <SubmitButton className="btn btn-primary btn-lg" pendingText="Startar...">
+                  Starta gratismånad →
+                </SubmitButton>
+              </form>
+              <p style={{ marginTop: 10, fontSize: "0.85rem" }}>
+                Vill du hellre betala direkt?{" "}
+                <form
+                  action={createCheckoutSession.bind(null, "premium_coaching", "month")}
+                  style={{ display: "inline" }}
+                >
+                  <SubmitButton
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      font: "inherit",
+                      color: "var(--text)",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                    }}
+                    pendingText="Öppnar Stripe..."
+                  >
+                    Fortsätt till betalning
+                  </SubmitButton>
+                </form>
+              </p>
+            </>
           ) : user ? (
             <>
               <p>Kom igång direkt — betalning sker säkert via Stripe.</p>
@@ -200,7 +244,7 @@ export default async function PremiumCoachingPage() {
             </>
           ) : (
             <>
-              <p>Skapa ett konto för att komma igång.</p>
+              <p>Skapa ett konto för att komma igång — eller prova 30 dagar gratis, inget kort krävs.</p>
               <Link
                 className="btn btn-primary btn-lg"
                 href="/signup?next=/premium-coaching"

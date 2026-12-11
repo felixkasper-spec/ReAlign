@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isClinicStaffEmail } from "@/lib/coach";
 import { stripe } from "@/lib/stripe";
-import { getSubscription } from "@/lib/subscription";
+import { getSubscription, daysUntil } from "@/lib/subscription";
 import { getProgressionStats, streakMilestone } from "@/lib/progression";
 import { getBaseUrl } from "@/lib/base-url";
 import { createCheckoutSession, openBillingPortal, updateMarketingEmails } from "./actions";
@@ -656,21 +656,17 @@ export default async function MinSidaPage({
                   <h3 className={styles.premiumTitle}>Du testar gratis</h3>
                   <p className={styles.premiumText}>
                     {subscription.currentPeriodEnd
-                      ? `${Math.max(
-                          0,
-                          Math.ceil(
-                            (new Date(subscription.currentPeriodEnd).getTime() - Date.now()) /
-                              (24 * 60 * 60 * 1000),
-                          ),
-                        )} dagar kvar av din kostnadsfria månad`
+                      ? `${daysUntil(subscription.currentPeriodEnd)} dagar kvar av din kostnadsfria månad`
                       : "Din kostnadsfria månad är igång"}
-                    . Inget kort krävs än — lägg till ett när du vill fortsätta.
+                    . Inget kort krävs än. Efter provperioden fortsätter du för
+                    149 kr/mån (Premium) — chatten med coachen ingår som
+                    vanligt.
                   </p>
                   <Link href="/min-sida/coaching" className="btn btn-ghost" style={{ width: "100%", textAlign: "center", display: "block", border: "1px solid var(--line)", marginBottom: 8 }}>
                     Till chatten →
                   </Link>
                   <form
-                    action={createCheckoutSession.bind(null, "premium_coaching", "month")}
+                    action={createCheckoutSession.bind(null, "premium", "month")}
                   >
                     <SubmitButton
                       className="btn btn-primary"

@@ -57,14 +57,18 @@ export default async function Home() {
               det.
             </p>
             <div className={styles.heroNote}>
-              Gratis att komma igång — inget kort, inget konto krävs.
+              🎉 Prova Premium Coaching gratis i 30 dagar — inget kort krävs.
             </div>
             <div className={styles.heroCtas}>
-              <Link className="btn btn-primary btn-lg" href="/5-minuter">
-                Testa ett 5-minuters program
+              <Link className="btn btn-primary btn-lg" href="/bli-kund">
+                Starta gratismånad →
               </Link>
-              <Link className="btn btn-primary btn-lg" href="/program">
-                Se alla program →
+              <Link
+                className="btn btn-ghost btn-lg"
+                style={{ border: "1px solid var(--line)" }}
+                href="/5-minuter"
+              >
+                Testa 5 minuter utan konto
               </Link>
             </div>
             <div className={styles.trust}>
@@ -348,8 +352,10 @@ export default async function Home() {
             <span className="eyebrow">Priser</span>
             <h2 style={{ marginTop: 10 }}>Vad ingår på varje nivå.</h2>
             <p style={{ marginTop: 10, color: "var(--text-soft)" }}>
-              Du kommer långt utan att ens skapa konto — och det mesta
-              förblir gratis även med ett.
+              Testa 5 minuter helt utan konto — eller skapa ett gratis konto
+              för att komma åt mer. Vill du testa på riktigt? Premium
+              Coaching är kostnadsfritt de första 30 dagarna, inget kort
+              krävs.
             </p>
           </div>
           <div className={styles.tierGrid}>
@@ -357,9 +363,8 @@ export default async function Home() {
               <span className="eyebrow">Utan konto</span>
               <p className={styles.tierPrice}>0 kr</p>
               <ul className={styles.tierList}>
-                <li>Bläddra bland alla program</li>
-                <li>Helkropp Nivå 1 — helt gratis</li>
-                <li>Läs ergonomiguider för sitta, stå och lyfta</li>
+                <li>Bläddra bland alla program (titlar)</li>
+                <li>Testa 5-minutersprogrammet gratis</li>
               </ul>
             </div>
             <div className={styles.tierCard}>
@@ -367,6 +372,8 @@ export default async function Home() {
               <p className={styles.tierPrice}>0 kr</p>
               <ul className={styles.tierList}>
                 <li>Allt i &quot;Utan konto&quot;</li>
+                <li>Helkropp Nivå 1 — helt gratis program</li>
+                <li>Läs ergonomiguider för sitta, stå och lyfta</li>
                 <li>Bygg din egen samling av favoritövningar</li>
                 <li>Håll koll på din träning — streak, historik och vecka för vecka</li>
               </ul>
@@ -408,6 +415,7 @@ export default async function Home() {
                 Premium Coaching
               </span>
               <p className={styles.tierPrice}>249 kr/mån</p>
+              <span className={styles.discountBadge}>30 dagar gratis — inget kort krävs</span>
               <ul className={styles.tierList}>
                 <li>Allt i &quot;Premium&quot;</li>
                 <li>Aktiv coachning — som en online-PT för postural träning</li>
@@ -423,8 +431,8 @@ export default async function Home() {
                   Till chatten →
                 </Link>
               ) : (
-                <Link className="btn btn-ghost" style={{ border: "1px solid var(--line)" }} href="/premium-coaching">
-                  Läs mer →
+                <Link className="btn btn-primary" href="/bli-kund">
+                  Starta gratismånad →
                 </Link>
               )}
             </div>

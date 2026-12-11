@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AttachmentMedia from "@/components/AttachmentMedia";
 import { requireCoach } from "@/lib/coach";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isFutureDate, daysUntil } from "@/lib/subscription";
 import { linkify } from "@/lib/linkify";
 import { COACHING_ATTACHMENT_BUCKET } from "@/lib/coaching-attachments";
 import { replyToCoachingThread } from "../actions";
@@ -56,16 +57,22 @@ export default async function CoachingThreadPage({
   // sida) samt om den har en aktiv Premium Coaching-prenumeration — chatten
   // är öppen för alla inloggade, så det är inte längre givet vem man
   // chattar med bara utifrån att tråden finns.
-  const [{ data: linkedCustomer }, { data: subscription }] = await Promise.all([
-    admin.from("customers").select("phone, name, email").eq("linked_user_id", userId).maybeSingle(),
-    admin
-      .from("subscriptions")
-      .select("plan, status")
-      .eq("user_id", userId)
-      .in("status", ["active", "trialing"])
-      .maybeSingle(),
-  ]);
+  const [{ data: linkedCustomer }, { data: subscription }, { data: trialProfile }] =
+    await Promise.all([
+      admin.from("customers").select("phone, name, email").eq("linked_user_id", userId).maybeSingle(),
+      admin
+        .from("subscriptions")
+        .select("plan, status")
+        .eq("user_id", userId)
+        .in("status", ["active", "trialing"])
+        .maybeSingle(),
+      admin.from("profiles").select("trial_plan, trial_ends_at").eq("id", userId).maybeSingle(),
+    ]);
   const hasPremiumCoaching = subscription?.plan === "premium_coaching";
+  // Samma företrädesordning som getSubscription() i lib/subscription.ts —
+  // en riktig (betald) prenumeration ovan vinner alltid över trialen.
+  const isFreeTrial = !subscription && isFutureDate(trialProfile?.trial_ends_at ?? null);
+  const trialDaysLeft = isFreeTrial ? daysUntil(trialProfile?.trial_ends_at ?? null) : null;
 
   // Kundens tidigare kundprogram, redigerbara direkt här (se
   // CustomerPrograms.tsx) — matchar på telefon ELLER mejl, samma mönster
@@ -174,7 +181,11 @@ export default async function CoachingThreadPage({
         >
           <div>
             <span className="eyebrow">
-              {hasPremiumCoaching ? "Premium Coaching" : "Meddelande"}
+              {hasPremiumCoaching
+                ? "Premium Coaching"
+                : isFreeTrial
+                  ? `Gratismånad — ${trialDaysLeft} dagar kvar`
+                  : "Meddelande"}
             </span>
             <h1>{displayName}</h1>
             {linkedCustomer?.phone && (

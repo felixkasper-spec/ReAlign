@@ -30,7 +30,7 @@ export default async function BuildProgramPage() {
     ]);
 
   if (!subscription.active) {
-    redirect("/premium");
+    redirect("/premium?locked=1");
   }
 
   const favoriteIds = (favorites ?? []).map((f) => f.exercise_id);

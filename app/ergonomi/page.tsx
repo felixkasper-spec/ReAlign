@@ -6,6 +6,8 @@ import BackToTop from "@/components/BackToTop";
 import SpotifyEmbed from "@/components/SpotifyEmbed";
 import VimeoEmbed from "@/components/VimeoEmbed";
 import VimeoPoster from "@/components/VimeoPoster";
+import AccountGate from "@/components/AccountGate";
+import { createClient } from "@/lib/supabase/server";
 import { getSpotifyOembed } from "@/lib/spotify";
 import { pageMetadata } from "@/lib/page-metadata";
 import JumpNav from "./JumpNav";
@@ -195,6 +197,26 @@ const habits = [
 ];
 
 export default async function ErgonomiPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return (
+      <>
+        <Header />
+        <div className="wrap">
+          <div className={styles.pageHead}>
+            <span className="eyebrow">Ergonomi</span>
+          </div>
+          <AccountGate contentLabel="ergonomi-guiden" nextHref="/ergonomi" />
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
   const podcastPreview = await getSpotifyOembed(EPISODE_ID);
 
   return (

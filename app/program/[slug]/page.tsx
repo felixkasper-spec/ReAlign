@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ShareButton from "@/components/ShareButton";
 import TrainingTips from "@/components/TrainingTips";
-import GuestAccountPrompt from "@/components/GuestAccountPrompt";
+import AccountGate from "@/components/AccountGate";
 import LockedContentNudge from "@/components/LockedContentNudge";
 import SubmitButton from "@/components/SubmitButton";
 import { logProgramCompletionForm } from "@/app/min-sida/schedule-actions";
@@ -22,7 +22,6 @@ import {
 } from "@/lib/program-content-cache";
 import VariantPicker, { type VariantExercise } from "./VariantPicker";
 import IntroExpand from "./IntroExpand";
-import SaveForLaterForm from "./SaveForLaterForm";
 import styles from "./page.module.css";
 
 export async function generateMetadata({
@@ -206,6 +205,8 @@ export default async function ProgramPage({
             </p>
             </div>
           </>
+        ) : !user ? (
+          <AccountGate contentLabel="det här programmet" nextHref={`/program/${program.slug}`} />
         ) : (
           <>
             {warmup.length > 0 && (
@@ -250,10 +251,6 @@ export default async function ProgramPage({
                 playerBasePath={`/program/${program.slug}/spela`}
               />
             </div>
-
-            {!user && (
-              <SaveForLaterForm programSlug={program.slug} programTitle={program.title} />
-            )}
           </>
         )}
 
@@ -268,10 +265,6 @@ export default async function ProgramPage({
             </Link>
             .
           </div>
-        )}
-
-        {!locked && !user && (
-          <GuestAccountPrompt />
         )}
 
         <div className={styles.ctaRow}>

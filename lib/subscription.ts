@@ -1,6 +1,20 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 
+// Delade datumhjälpare för trial/prenumerations-nedräkningar — `Date.now()`
+// direkt i en sidkomponents render-kropp flaggas av react-hooks/purity
+// (orenhet under render), så uträkningen görs i en vanlig funktion istället
+// och anropas från sidorna (app/min-sida/page.tsx, app/coaching/page.tsx
+// m.fl.) som bara använder resultatet.
+export function isFutureDate(iso: string | null): boolean {
+  return Boolean(iso && new Date(iso).getTime() > Date.now());
+}
+
+export function daysUntil(iso: string | null): number {
+  if (!iso) return 0;
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / (24 * 60 * 60 * 1000)));
+}
+
 export type SubscriptionInfo = {
   active: boolean;
   status: string | null;
@@ -68,9 +82,7 @@ export async function getSubscription(): Promise<SubscriptionInfo> {
     };
   }
 
-  const trialActive = Boolean(
-    profile?.trial_ends_at && new Date(profile.trial_ends_at).getTime() > Date.now(),
-  );
+  const trialActive = isFutureDate(profile?.trial_ends_at ?? null);
 
   if (trialActive) {
     return {

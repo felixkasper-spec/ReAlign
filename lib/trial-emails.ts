@@ -75,31 +75,31 @@ export function buildTrialReminderEmail(
     // sent en dag stämmer texten fortfarande).
     case 2: {
       const bodyHtml = `
-        <p>Din gratismånad tar slut om <strong>${daysLeft} dagar</strong>. Vill du fortsätta efter det behöver du lägga till ett kort (249 kr/mån) — går att göra direkt, tar en minut.</p>
+        <p>Din gratismånad tar slut om <strong>${daysLeft} dagar</strong>. Vill du fortsätta efter det behöver du lägga till ett kort — 149 kr/mån, inklusive chatten med din coach — går att göra direkt, tar en minut.</p>
         <p>Gör du inget händer ingenting — ingen debitering i smyg, kontot bara pausas tills du eventuellt lägger till ett kort senare.</p>
         <p><a href="${baseUrl}/min-sida">Lägg till kort →</a></p>
       `;
-      const bodyText = `Din gratismånad tar slut om ${daysLeft} dagar. Vill du fortsätta efter det behöver du lägga till ett kort (249 kr/mån) — går att göra direkt, tar en minut.\n\nGör du inget händer ingenting — ingen debitering i smyg, kontot bara pausas tills du eventuellt lägger till ett kort senare.\n\nLägg till kort: ${baseUrl}/min-sida`;
+      const bodyText = `Din gratismånad tar slut om ${daysLeft} dagar. Vill du fortsätta efter det behöver du lägga till ett kort — 149 kr/mån, inklusive chatten med din coach — går att göra direkt, tar en minut.\n\nGör du inget händer ingenting — ingen debitering i smyg, kontot bara pausas tills du eventuellt lägger till ett kort senare.\n\nLägg till kort: ${baseUrl}/min-sida`;
       return { subject: `${daysLeft} dagar kvar av din gratismånad`, ...wrap(name, bodyHtml, bodyText) };
     }
     // Dag 28 — ~2 dagar kvar, mer brådskande ton.
     case 3: {
       const bodyHtml = `
-        <p>Bara <strong>${daysLeft} dagar</strong> kvar av din gratismånad. Om du vill fortsätta träna enligt upplägget efter det är det hög tid att lägga till ett kort.</p>
+        <p>Bara <strong>${daysLeft} dagar</strong> kvar av din gratismånad. Om du vill fortsätta träna enligt upplägget efter det är det hög tid att lägga till ett kort (149 kr/mån, chatten med coachen ingår).</p>
         <p><a href="${baseUrl}/min-sida">Lägg till kort →</a></p>
       `;
-      const bodyText = `Bara ${daysLeft} dagar kvar av din gratismånad. Om du vill fortsätta träna enligt upplägget efter det är det hög tid att lägga till ett kort.\n\nLägg till kort: ${baseUrl}/min-sida`;
+      const bodyText = `Bara ${daysLeft} dagar kvar av din gratismånad. Om du vill fortsätta träna enligt upplägget efter det är det hög tid att lägga till ett kort (149 kr/mån, chatten med coachen ingår).\n\nLägg till kort: ${baseUrl}/min-sida`;
       return { subject: "Snart slut — glöm inte lägga till kort", ...wrap(name, bodyHtml, bodyText) };
     }
     // Dag 30 — provperioden är över.
     case 4:
     default: {
       const bodyHtml = `
-        <p>Din gratismånad har tagit slut, så ditt Premium Coaching-konto är nu pausat. Ingenting har debiterats.</p>
-        <p>Vill du fortsätta exakt där du var? Lägg till ett kort (249 kr/mån) och du är igång igen direkt.</p>
+        <p>Din gratismånad har tagit slut, så ditt konto är nu pausat. Ingenting har debiterats.</p>
+        <p>Vill du fortsätta exakt där du var? Lägg till ett kort (149 kr/mån, inklusive chatten med din coach) och du är igång igen direkt.</p>
         <p><a href="${baseUrl}/min-sida">Fortsätt träna →</a></p>
       `;
-      const bodyText = `Din gratismånad har tagit slut, så ditt Premium Coaching-konto är nu pausat. Ingenting har debiterats.\n\nVill du fortsätta exakt där du var? Lägg till ett kort (249 kr/mån) och du är igång igen direkt.\n\nFortsätt träna: ${baseUrl}/min-sida`;
+      const bodyText = `Din gratismånad har tagit slut, så ditt konto är nu pausat. Ingenting har debiterats.\n\nVill du fortsätta exakt där du var? Lägg till ett kort (149 kr/mån, inklusive chatten med din coach) och du är igång igen direkt.\n\nFortsätt träna: ${baseUrl}/min-sida`;
       return { subject: "Din gratismånad har tagit slut", ...wrap(name, bodyHtml, bodyText) };
     }
   }
