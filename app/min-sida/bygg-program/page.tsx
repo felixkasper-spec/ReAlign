@@ -45,6 +45,7 @@ export default async function BuildProgramPage() {
           firstName={firstName}
           userEmail={user.email}
           hasCoaching={subscription.plan === "premium_coaching" && subscription.active}
+          hasChatAccess={subscription.active}
           linkPrefix="/min-sida"
           canBuildProgram={subscription.active}
         />
@@ -52,6 +53,7 @@ export default async function BuildProgramPage() {
         <main className={shellStyles.main}>
           <MobileTabs
             hasCoaching={subscription.plan === "premium_coaching" && subscription.active}
+            hasChatAccess={subscription.active}
             linkPrefix="/min-sida"
             canBuildProgram={subscription.active}
           />

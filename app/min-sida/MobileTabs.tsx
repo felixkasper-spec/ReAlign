@@ -3,6 +3,7 @@ import styles from "./page.module.css";
 
 export default function MobileTabs({
   hasCoaching,
+  hasChatAccess,
   linkPrefix = "",
   activeCoaching = false,
   activeFormular = false,
@@ -11,6 +12,8 @@ export default function MobileTabs({
   canBuildProgram = false,
 }: {
   hasCoaching: boolean;
+  // Se samma kommentar i Sidebar.tsx — skild från hasCoaching.
+  hasChatAccess: boolean;
   linkPrefix?: string;
   activeCoaching?: boolean;
   activeFormular?: boolean;
@@ -24,12 +27,14 @@ export default function MobileTabs({
         <Link href="/coaching/kundprogram">Kundprogram</Link>
       )}
       <a href={`${linkPrefix}#oversikt`}>Översikt</a>
-      <Link
-        href="/min-sida/coaching"
-        className={activeCoaching ? styles.mobileTabActive : undefined}
-      >
-        Chatt med coach
-      </Link>
+      {hasChatAccess && (
+        <Link
+          href="/min-sida/coaching"
+          className={activeCoaching ? styles.mobileTabActive : undefined}
+        >
+          Chatt med coach
+        </Link>
+      )}
       {hasCoaching && (
         <Link
           href="/min-sida/coaching/formular"

@@ -21,6 +21,7 @@ export default function Sidebar({
   firstName,
   userEmail,
   hasCoaching,
+  hasChatAccess,
   linkPrefix = "",
   activeCoaching = false,
   activeFormular = false,
@@ -31,6 +32,11 @@ export default function Sidebar({
   firstName?: string | null;
   userEmail?: string | null;
   hasCoaching: boolean;
+  // Separat från hasCoaching (som bara styr "Kom igång-formulär", en
+  // Premium Coaching-specifik onboarding) — den här styr själva
+  // chattlänken, öppen bredare: aktiv Premium/Premium Coaching ELLER en
+  // kopplad klinikkund, se hasCoachingChatAccess i lib/subscription.ts.
+  hasChatAccess: boolean;
   linkPrefix?: string;
   activeCoaching?: boolean;
   activeFormular?: boolean;
@@ -86,12 +92,14 @@ export default function Sidebar({
           <span className={styles.sideIc}>✎</span>Mina program
         </a>
       )}
-      <Link
-        className={`${styles.sideLink} ${activeCoaching ? styles.sideLinkActive : ""}`}
-        href="/min-sida/coaching"
-      >
-        <span className={styles.sideIc}>✉</span>Chatt med coach
-      </Link>
+      {hasChatAccess && (
+        <Link
+          className={`${styles.sideLink} ${activeCoaching ? styles.sideLinkActive : ""}`}
+          href="/min-sida/coaching"
+        >
+          <span className={styles.sideIc}>✉</span>Chatt med coach
+        </Link>
+      )}
       {hasCoaching && (
         <Link
           className={`${styles.sideLink} ${activeFormular ? styles.sideLinkActive : ""}`}

@@ -7,9 +7,9 @@ import { confirmEmail } from "./actions";
 export default async function ConfirmPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token_hash?: string; type?: string }>;
+  searchParams: Promise<{ token_hash?: string; type?: string; next?: string }>;
 }) {
-  const { token_hash, type } = await searchParams;
+  const { token_hash, type, next } = await searchParams;
 
   // Ingen automatisk verifiering på sidladdning — mejlsäkerhetsskannrar
   // (t.ex. Microsoft Safe Links) besöker länkar i inkommande mejl
@@ -33,7 +33,7 @@ export default async function ConfirmPage({
     );
   }
 
-  const confirmAction = confirmEmail.bind(null, token_hash, type as EmailOtpType);
+  const confirmAction = confirmEmail.bind(null, token_hash, type as EmailOtpType, next ?? null);
 
   return (
     <div className={styles.wrap}>

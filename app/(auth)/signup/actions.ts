@@ -19,11 +19,16 @@ export async function signup(formData: FormData) {
   const next = safeNextPath((formData.get("next") as string)?.trim());
   const wantsNewsletter = formData.get("newsletter") === "on";
 
+  // next skickas med i bekräftelselänken (Supabase lägger bara till sina
+  // egna token_hash/type-parametrar, behåller resten) så att den som t.ex.
+  // klickat "Starta gratismånad" (next=/bli-kund) hamnar RÄTT efter att ha
+  // bekräftat mejlet — inte bara på /min-sida — oavsett om "Confirm email"
+  // är på eller av i Supabase (se auth/confirm/actions.ts).
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/confirm`,
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
 

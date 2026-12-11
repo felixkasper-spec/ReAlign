@@ -220,6 +220,10 @@ export default async function MinSidaPage({
   }
 
   const hasCoaching = subscription.active && subscription.plan === "premium_coaching";
+  // Chattlänken (se Sidebar.tsx/MobileTabs.tsx) — öppen för aktiv
+  // Premium/Premium Coaching ELLER en kopplad klinikkund (linkedCustomer
+  // ovan), inte bara Premium Coaching-nivån som hasCoaching styr.
+  const hasChatAccess = subscription.active || Boolean(linkedCustomer);
   const isCoach = !!user.email && user.email === process.env.COACH_EMAIL;
   const isClinicStaff = isClinicStaffEmail(user.email);
 
@@ -272,6 +276,7 @@ export default async function MinSidaPage({
         firstName={firstName}
         userEmail={user.email}
         hasCoaching={hasCoaching}
+        hasChatAccess={hasChatAccess}
         isCoach={isCoach}
         isClinicStaff={isClinicStaff}
         canBuildProgram={subscription.active}
@@ -280,6 +285,7 @@ export default async function MinSidaPage({
       <main className={styles.main}>
         <MobileTabs
           hasCoaching={hasCoaching}
+          hasChatAccess={hasChatAccess}
           isCoach={isCoach}
           isClinicStaff={isClinicStaff}
           canBuildProgram={subscription.active}

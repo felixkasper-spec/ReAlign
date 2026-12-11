@@ -52,6 +52,7 @@ export default async function CoachingIntakePage() {
           firstName={firstName}
           userEmail={user.email}
           hasCoaching={hasCoaching}
+          hasChatAccess={subscription.active}
           linkPrefix="/min-sida"
           activeFormular
           isCoach={isCoach}
@@ -62,6 +63,7 @@ export default async function CoachingIntakePage() {
         <main className={shellStyles.main}>
           <MobileTabs
             hasCoaching={hasCoaching}
+            hasChatAccess={subscription.active}
             linkPrefix="/min-sida"
             activeFormular
             isCoach={isCoach}

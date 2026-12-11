@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import Sidebar from "../Sidebar";
 import MobileTabs from "../MobileTabs";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getSubscription } from "@/lib/subscription";
+import { getSubscription, hasCoachingChatAccess } from "@/lib/subscription";
 import { isClinicStaffEmail } from "@/lib/coach";
 import { COACHING_ATTACHMENT_BUCKET } from "@/lib/coaching-attachments";
 import ChatThread from "./ChatThread";
@@ -45,16 +46,71 @@ export default async function CoachingPage() {
     profile = fallback.data ? { ...fallback.data, drive_folder_url: null } : null;
   }
 
-  // Chatten är öppen för alla inloggade användare, inte bara Premium
-  // Coaching-prenumeranter — behövs för att kunna svara fysiska
-  // klinikkunder (kopplade via customers-tabellen, se kundens sida i
-  // adminverktyget) som inte nödvändigtvis har en aktiv prenumeration.
-  // hasCoaching styr fortfarande "Kom igång-formulär"-länken, som är en
-  // Premium Coaching-specifik onboarding-flow.
+  // hasCoaching styr "Kom igång-formulär"-länken, som är en Premium
+  // Coaching-specifik onboarding-flow — skilt från själva chattåtkomsten
+  // nedan.
   const hasCoaching = subscription.active && subscription.plan === "premium_coaching";
+
+  // Chatten är öppen för aktiv Premium/Premium Coaching (betald eller på
+  // gratismånaden) ELLER en fysisk klinikkund som admin kopplat till
+  // kontot (customers.linked_user_id) — INTE längre alla inloggade konton
+  // rakt av, se hasCoachingChatAccess i lib/subscription.ts.
+  const hasChatAccess = await hasCoachingChatAccess(user.id, subscription.active);
 
   const isCoach = !!user.email && user.email === process.env.COACH_EMAIL;
   const isClinicStaff = isClinicStaffEmail(user.email);
+  const firstName = profile?.display_name?.trim();
+
+  if (!hasChatAccess) {
+    return (
+      <>
+        <Header />
+        <div className={shellStyles.shell}>
+          <Sidebar
+            firstName={firstName}
+            userEmail={user.email}
+            hasCoaching={hasCoaching}
+            hasChatAccess={hasChatAccess}
+            linkPrefix="/min-sida"
+            isCoach={isCoach}
+            isClinicStaff={isClinicStaff}
+            canBuildProgram={subscription.active}
+          />
+          <main className={shellStyles.main}>
+            <MobileTabs
+              hasCoaching={hasCoaching}
+              hasChatAccess={hasChatAccess}
+              linkPrefix="/min-sida"
+              isCoach={isCoach}
+              isClinicStaff={isClinicStaff}
+              canBuildProgram={subscription.active}
+            />
+            <div className={`${shellStyles.topbar} ${styles.chatTopbar}`}>
+              <div>
+                <span className="eyebrow">Min sida</span>
+                <h1>Chatt med coach</h1>
+              </div>
+            </div>
+            <div className={styles.card} style={{ padding: "32px 28px", textAlign: "center" }}>
+              <p style={{ marginBottom: 18 }}>
+                Chatten med coachen ingår i Premium och Premium Coaching —
+                eller prova Premium Coaching gratis i 30 dagar, inget kort
+                krävs.
+              </p>
+              <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                <Link className="btn btn-primary" href="/bli-kund">
+                  Starta gratismånad →
+                </Link>
+                <Link className="btn btn-ghost" style={{ border: "1px solid var(--line)" }} href="/premium">
+                  Se Premium →
+                </Link>
+              </div>
+            </div>
+          </main>
+        </div>
+      </>
+    );
+  }
 
   const { data: coachingMessages } = await supabase
     .from("coaching_messages")
@@ -74,8 +130,6 @@ export default async function CoachingPage() {
     }),
   );
 
-  const firstName = profile?.display_name?.trim();
-
   return (
     <>
       <Header />
@@ -84,6 +138,7 @@ export default async function CoachingPage() {
           firstName={firstName}
           userEmail={user.email}
           hasCoaching={hasCoaching}
+          hasChatAccess={hasChatAccess}
           linkPrefix="/min-sida"
           activeCoaching
           isCoach={isCoach}
@@ -94,6 +149,7 @@ export default async function CoachingPage() {
         <main className={shellStyles.main}>
           <MobileTabs
             hasCoaching={hasCoaching}
+            hasChatAccess={hasChatAccess}
             linkPrefix="/min-sida"
             activeCoaching
             isCoach={isCoach}

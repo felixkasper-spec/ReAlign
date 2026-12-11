@@ -9,7 +9,7 @@ import {
   deleteCustomProgram,
 } from "../../custom-program-actions";
 import { createClient } from "@/lib/supabase/server";
-import { getSubscription } from "@/lib/subscription";
+import { getSubscription, hasCoachingChatAccess } from "@/lib/subscription";
 import shellStyles from "../../page.module.css";
 import styles from "./page.module.css";
 
@@ -70,6 +70,7 @@ export default async function CustomProgramPage({
 
   const firstName = profile?.display_name?.trim();
   const hasCoaching = subscription.plan === "premium_coaching" && subscription.active;
+  const hasChatAccess = await hasCoachingChatAccess(user.id, subscription.active);
 
   return (
     <>
@@ -79,6 +80,7 @@ export default async function CustomProgramPage({
           firstName={firstName}
           userEmail={user.email}
           hasCoaching={hasCoaching}
+          hasChatAccess={hasChatAccess}
           linkPrefix="/min-sida"
           canBuildProgram={subscription.active}
         />
@@ -86,6 +88,7 @@ export default async function CustomProgramPage({
         <main className={shellStyles.main}>
           <MobileTabs
             hasCoaching={hasCoaching}
+            hasChatAccess={hasChatAccess}
             linkPrefix="/min-sida"
             canBuildProgram={subscription.active}
           />

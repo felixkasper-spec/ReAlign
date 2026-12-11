@@ -8,6 +8,7 @@ import { stripe } from "@/lib/stripe";
 import { getBaseUrl } from "@/lib/base-url";
 import { sendEmail } from "@/lib/brevo";
 import { buildTrialWelcomeEmail } from "@/lib/trial-emails";
+import { getSubscription, hasCoachingChatAccess } from "@/lib/subscription";
 import {
   COACHING_ATTACHMENT_BUCKET,
   MAX_ATTACHMENT_BYTES,
@@ -278,10 +279,11 @@ export async function updateMarketingEmails(optIn: boolean) {
   revalidatePath("/min-sida");
 }
 
-// Chatten är öppen för alla inloggade användare (inte bara Premium
-// Coaching-prenumeranter) — se app/min-sida/coaching/page.tsx för
-// bakgrunden. Namnet är kvar från när funktionen bara gällde
-// coaching-prenumeranter, men den enda kvarvarande spärren är inloggning.
+// Chatten är öppen för aktiv Premium/Premium Coaching ELLER en kopplad
+// klinikkund — se app/min-sida/coaching/page.tsx och
+// hasCoachingChatAccess i lib/subscription.ts. Kollas här också (inte bara
+// på sidan) så att själva skicka-meddelande-actionen inte går att anropa
+// direkt av någon vars åtkomst gått ut sedan sidan laddades.
 async function requireCoachingUser() {
   const supabase = await createClient();
   const {
@@ -290,6 +292,12 @@ async function requireCoachingUser() {
 
   if (!user) {
     redirect("/login");
+  }
+
+  const subscription = await getSubscription();
+  const hasAccess = await hasCoachingChatAccess(user.id, subscription.active);
+  if (!hasAccess) {
+    redirect("/min-sida/coaching");
   }
 
   return { supabase, user };

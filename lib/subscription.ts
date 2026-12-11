@@ -104,3 +104,27 @@ export async function getSubscription(): Promise<SubscriptionInfo> {
     trialEverUsed,
   };
 }
+
+/**
+ * Styr åtkomst till coach-chatten (/min-sida/coaching) — öppen för aktiv
+ * Premium/Premium Coaching (betald ELLER på gratismånaden, se
+ * getSubscription ovan), samt fysiska klinikkunder som admin kopplat till
+ * sitt konto (customers.linked_user_id, se kopplingsverktyget på kundens
+ * sida i /coaching/kunder/[phone]) — oavsett om de har en prenumeration.
+ * Ett konto som bara registrerat sig men varken har en prenumeration/trial
+ * eller är kopplad till en klinikkund har INGEN chattåtkomst.
+ */
+export async function hasCoachingChatAccess(
+  userId: string,
+  subscriptionActive: boolean,
+): Promise<boolean> {
+  if (subscriptionActive) return true;
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("customers")
+    .select("phone")
+    .eq("linked_user_id", userId)
+    .maybeSingle();
+  return Boolean(data);
+}
