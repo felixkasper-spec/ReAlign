@@ -108,11 +108,14 @@ export async function getSubscription(): Promise<SubscriptionInfo> {
 /**
  * Styr åtkomst till coach-chatten (/min-sida/coaching) — öppen för aktiv
  * Premium/Premium Coaching (betald ELLER på gratismånaden, se
- * getSubscription ovan), samt fysiska klinikkunder som admin kopplat till
- * sitt konto (customers.linked_user_id, se kopplingsverktyget på kundens
- * sida i /coaching/kunder/[phone]) — oavsett om de har en prenumeration.
- * Ett konto som bara registrerat sig men varken har en prenumeration/trial
- * eller är kopplad till en klinikkund har INGEN chattåtkomst.
+ * getSubscription ovan), fysiska klinikkunder som admin kopplat till sitt
+ * konto (customers.linked_user_id, se kopplingsverktyget på kundens sida i
+ * /coaching/kunder/[phone]), ELLER vem som helst som redan har en
+ * pågående konversation (minst ett meddelande i coaching_messages) —
+ * grandfather-regel så att åtstramningen inte retroaktivt stänger av
+ * befintliga klinikkunder som chattat innan utan att vara kopplade i
+ * admin. Bara helt nya konton utan vare sig prenumeration/trial, koppling
+ * eller tidigare konversation saknar åtkomst.
  */
 export async function hasCoachingChatAccess(
   userId: string,
@@ -121,10 +124,9 @@ export async function hasCoachingChatAccess(
   if (subscriptionActive) return true;
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("customers")
-    .select("phone")
-    .eq("linked_user_id", userId)
-    .maybeSingle();
-  return Boolean(data);
+  const [{ data: linkedCustomer }, { data: existingMessage }] = await Promise.all([
+    supabase.from("customers").select("phone").eq("linked_user_id", userId).maybeSingle(),
+    supabase.from("coaching_messages").select("id").eq("user_id", userId).limit(1).maybeSingle(),
+  ]);
+  return Boolean(linkedCustomer) || Boolean(existingMessage);
 }

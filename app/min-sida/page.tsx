@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isClinicStaffEmail } from "@/lib/coach";
 import { stripe } from "@/lib/stripe";
-import { getSubscription, daysUntil } from "@/lib/subscription";
+import { getSubscription, daysUntil, hasCoachingChatAccess } from "@/lib/subscription";
 import { getProgressionStats, streakMilestone } from "@/lib/progression";
 import { getBaseUrl } from "@/lib/base-url";
 import { createCheckoutSession, openBillingPortal, updateMarketingEmails } from "./actions";
@@ -221,9 +221,13 @@ export default async function MinSidaPage({
 
   const hasCoaching = subscription.active && subscription.plan === "premium_coaching";
   // Chattlänken (se Sidebar.tsx/MobileTabs.tsx) — öppen för aktiv
-  // Premium/Premium Coaching ELLER en kopplad klinikkund (linkedCustomer
-  // ovan), inte bara Premium Coaching-nivån som hasCoaching styr.
-  const hasChatAccess = subscription.active || Boolean(linkedCustomer);
+  // Premium/Premium Coaching, en kopplad klinikkund, ELLER redan pågående
+  // konversation (grandfather-regel, se hasCoachingChatAccess i
+  // lib/subscription.ts) — inte bara Premium Coaching-nivån som
+  // hasCoaching styr. Återanvänder INTE linkedCustomer-variabeln ovan rakt
+  // av (den missar grandfather-fallet), utan går via samma delade
+  // funktion som resten av /min-sida-sidorna för att inte råka gå isär.
+  const hasChatAccess = await hasCoachingChatAccess(user.id, subscription.active);
   const isCoach = !!user.email && user.email === process.env.COACH_EMAIL;
   const isClinicStaff = isClinicStaffEmail(user.email);
 
